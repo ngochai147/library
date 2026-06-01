@@ -1,0 +1,3 @@
+# Mỗi feature mới tạo thư mục riêng tại đây:
+# src/features/<feature>/{components,screens,hooks,api,store,types}
+# Tên feature đồng bộ backend & web: auth, user, book, borrow, location, student, dashboard.

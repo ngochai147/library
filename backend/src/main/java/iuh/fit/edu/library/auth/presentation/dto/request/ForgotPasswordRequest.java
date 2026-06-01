@@ -1,0 +1,15 @@
+package iuh.fit.edu.library.auth.presentation.dto.request;
+
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+
+/**
+ * Payload submitted to start the forgot-password flow.
+ */
+public record ForgotPasswordRequest(
+
+        @NotBlank(message = "Email is required")
+        @Email(message = "Email must be a valid email address")
+        String email
+) {
+}

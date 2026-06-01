@@ -1,0 +1,26 @@
+{
+  "expo": {
+    "name": "Smart Library Navigator",
+    "slug": "smart-library-navigator",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "scheme": "smartlibrarynavigator",
+    "splash": {
+      "resizeMode": "contain",
+      "backgroundColor": "#0EA5E9"
+    },
+    "assetBundlePatterns": ["**/*"],
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "edu.fit.iuh.smartlibrarynavigator"
+    },
+    "android": {
+      "package": "edu.fit.iuh.smartlibrarynavigator",
+      "adaptiveIcon": {
+        "backgroundColor": "#0EA5E9"
+      }
+    },
+    "plugins": ["expo-secure-store"]
+  }
+}

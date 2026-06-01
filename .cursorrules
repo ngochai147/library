@@ -1,0 +1,102 @@
+# Smart Library Navigator — AI Coding Rules
+
+Bạn là trợ lý sinh code cho dự án **Smart Library Navigator**. Mọi code sinh ra PHẢI tuân thủ các rule dưới đây.
+Tài liệu thiết kế đầy đủ: `Claude (1).md` (mục 21–27). Khi mâu thuẫn, tài liệu đó là nguồn chân lý.
+
+## Stack chính thức (KHÔNG đổi nếu chưa được yêu cầu)
+- Backend: **Spring Boot + Maven, Java (JDK) 21**. Base package: `iuh.fit.edu.library`.
+- Database: **MariaDB** (cổng 3306, DB `library_db`, driver `org.mariadb.jdbc.Driver`, dialect `MariaDBDialect`).
+- Frontend Web: **React + Vite, TypeScript**.
+- Frontend Mobile: **React Native + Expo, TypeScript**.
+
+## Biến môi trường (.env)
+- Mỗi source có `.env` riêng ở thư mục gốc; CẤM commit `.env` thật, chỉ commit `.env.example`.
+- KHÔNG hard-code URL/secret/DB credential trong code — đọc từ biến môi trường.
+- Backend đọc qua `application.yml` dạng `${DB_HOST}`, `${DB_PASSWORD}`, `${JWT_SECRET}`...
+- Frontend Web: biến phải có tiền tố `VITE_`, truy cập `import.meta.env.VITE_API_URL`.
+- Frontend Mobile: biến phải có tiền tố `EXPO_PUBLIC_`, truy cập `process.env.EXPO_PUBLIC_API_URL`.
+- Tên biến môi trường viết `UPPER_SNAKE_CASE`.
+
+## Rule chung (bắt buộc)
+- Đặt file ĐÚNG cây thư mục đã định (xem mục dưới). KHÔNG tạo thư mục lạ ngoài cấu trúc.
+- Tổ chức theo feature/module. Tên module dùng danh từ số ít, không dấu, đồng bộ 3 project:
+  `auth`, `user`, `book`, `borrow`, `location`, `student`, `dashboard`.
+- Tên class/file/hàm/biến bằng tiếng Anh không dấu, có nghĩa rõ ràng.
+- CẤM tên mơ hồ: `Helper`, `Manager`, `Util2`, `Common`, `Process`, `Handle`, `DoSomething`, `data2`, `tmp1`.
+- CẤM viết tắt khó hiểu (`usr`, `bk`, `brw`). Chỉ cho phép: `id`, `url`, `dto`, `api`, `db`.
+- Một file một trách nhiệm.
+- Logic dùng chung: BE đặt ở `shared/`; FE đặt ở `components/`, `hooks/`, `lib/`, `utils/`. KHÔNG copy-paste giữa feature.
+
+## Casing
+- Class / Interface / Enum / Component / Screen → `PascalCase`.
+- Method / function / biến → `camelCase`.
+- Hằng số → `UPPER_SNAKE_CASE` (vd `MAX_BORROW_LIMIT`).
+- Java package → `lowercase` không gạch.
+- File React component → `PascalCase.tsx`; hook/util/api/store → `useX.ts` / `x.api.ts` / `x.store.ts` / `x.utils.ts`.
+- Biến boolean → tiền tố `is/has/can/should`.
+- Hàm sự kiện FE → tiền tố `handle`; prop callback → tiền tố `on`.
+- REST endpoint → danh từ số nhiều kebab-case (`GET /api/books`, `POST /api/borrow-requests`).
+- Bảng DB → `snake_case` số nhiều; cột DB → `snake_case`.
+
+## Hậu tố bắt buộc
+Backend (Java):
+- Controller `*Controller`, Use case `*UseCase`, Service `*Service`, Impl `*ServiceImpl`.
+- Repository interface `*Repository`, impl `*RepositoryImpl`, JPA entity `*Entity`.
+- Domain model KHÔNG hậu tố (`Book`, `BorrowRecord`).
+- DTO `*Request` / `*Response`, Mapper `*Mapper`, Exception `*Exception`, Config `*Config`.
+- Specification `*Specification`, Factory `*Factory`, Event `*Event`, Strategy `*Strategy`. Test `*Test`.
+
+Frontend:
+- Component (web) `PascalCase.tsx`; Screen (mobile) `*Screen.tsx`; Page (web) `*Page.tsx`.
+- Hook `use*.ts`, API `*.api.ts`, Types `*.types.ts`, Store `*.store.ts`, Util `*.utils.ts`, Constant `*.constants.ts`, Context `*Context.tsx`.
+
+## Cấu trúc BACKEND (package-by-feature, mỗi module 4 tầng)
+`iuh.fit.edu.library.<module>/`
+- `presentation/controller`, `presentation/dto/request`, `presentation/dto/response`
+- `application/usecase`, `application/service`, `application/mapper`
+- `domain/model`, `domain/repository` (interface), `domain/specification`, `domain/exception`
+- `infrastructure/persistence/entity`, `infrastructure/persistence/repository` (Impl), `infrastructure/external`
+- `shared/` (config, exception, response, validation, security, util) dùng chung.
+Luồng BẮT BUỘC: `Controller → UseCase → Service → Repository(interface)`.
+- CẤM Controller gọi thẳng `*RepositoryImpl` hoặc `*Entity`.
+- Domain model KHÔNG phụ thuộc Spring/JPA. `*Entity` chỉ nằm trong `infrastructure/persistence/entity`.
+- Chuyển đổi dữ liệu qua `*Mapper`, không map thủ công trong controller/service.
+
+## Cấu trúc FRONTEND-WEB (React + Vite, feature-based)
+- Chức năng mới → `src/features/<feature>/` gồm `components/ pages/ hooks/ api/ store/ types/` (chỉ tạo thư mục thực sự cần).
+- Dùng chung: `src/components`, `src/layouts`, `src/hooks`, `src/lib`, `src/constants`, `src/types`, `src/utils`, `src/assets`.
+- Cấu hình toàn cục: `src/app/` (router, providers, store).
+- Gọi API qua `*.api.ts` + hook `use*`. CẤM gọi `axios`/`fetch` trực tiếp trong component.
+- KHÔNG import chéo logic giữa các feature.
+
+## Cấu trúc FRONTEND-MOBILE (React Native + Expo)
+- Giống web nhưng dùng `screens/` (`*Screen.tsx`) thay `pages/`.
+- Mọi screen mới phải đăng ký trong `src/navigation/`.
+- Gọi API qua `*.api.ts` + hook `use*`. CẤM `axios`/`fetch` trực tiếp trong screen/component.
+- Tên feature đồng bộ với backend & web.
+
+## Màu sắc — Màu chủ đạo XANH DA TRỜI
+- `primary = #0EA5E9` (xanh da trời), `primaryDark = #0284C7`, `primaryLight = #7DD3FC`, `primarySurface = #E0F2FE`.
+- Semantic: `success #22C55E`, `warning #F59E0B`, `danger #EF4444`, `info #0EA5E9`.
+- Neutral: `textPrimary #0F172A`, `textSecondary #64748B`, `border #E2E8F0`, `background #F8FAFC`, `surface #FFFFFF`.
+- CẤM hard-code hex trong component/screen — luôn lấy token từ `src/theme/colors.ts` (web + mobile đồng bộ).
+- Nút hành động chính dùng `primary`, hover/nhấn dùng `primaryDark`. Chữ trên nền primary dùng `#FFFFFF`, đạt WCAG AA.
+- Map trạng thái phiếu mượn: Pending→warning, Approved/Borrowed→primary, Returned→success, Overdue→danger, Cancelled→textSecondary.
+
+## Realtime — WebSocket (STOMP) — bắt buộc (xem Claude (1).md mục 29)
+- Mọi thao tác làm đổi state phải realtime qua STOMP over WebSocket (fallback SockJS). CẤM poll/setInterval để cập nhật dữ liệu.
+- Backend: spring-boot-starter-websocket; hạ tầng dùng chung ở `shared/realtime` (WebSocketConfig endpoint `/ws`, StompAuthChannelInterceptor xác thực JWT, RealtimeMessage<T> envelope {type,entity,action,payload,timestamp}, RealtimePublisher bọc SimpMessagingTemplate). Module KHÔNG inject SimpMessagingTemplate trực tiếp — publish Spring event rồi `*RealtimeListener` (infrastructure/realtime) gọi RealtimePublisher.
+- Topic: `/topic/books`, `/topic/borrow-requests`, `/topic/borrow-records`, `/topic/book-locations`, `/topic/students`, `/topic/dashboard`; thông báo riêng `/user/queue/notifications`. Payload tối thiểu (id+action ∈ CREATED/UPDATED/DELETED/STATUS_CHANGED), client tự refetch.
+- Frontend: `@stomp/stompjs` (+ sockjs-client cho web). `lib/realtime.ts` (client + reconnect + gắn JWT header CONNECT). RealtimeProvider mở 1 kết nối khi đã đăng nhập (web: app/providers.tsx; mobile: App.tsx). Mỗi feature có hook `use<Feature>Realtime()` subscribe topic và invalidate React Query (queryClient.invalidateQueries) để tự refetch.
+- URL WS đọc từ env: web `VITE_WS_URL`, mobile `EXPO_PUBLIC_WS_URL`. Không hard-code.
+
+## Upload ảnh — AWS S3 presigned URL (xem Claude (1).md mục 30)
+- Ảnh upload THẲNG lên S3 qua presigned PUT URL; backend KHÔNG nhận byte ảnh.
+- Backend: module `upload` (iuh.fit.edu.library.upload, 4 tầng), endpoint POST /api/uploads/presign {fileName, contentType} -> {uploadUrl, fileKey, publicUrl}. Port FileStoragePort + adapter S3FileStorageAdapter (AWS SDK v2 S3Presigner). Env: AWS_REGION, AWS_S3_BUCKET, AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY, AWS_S3_PRESIGN_EXPIRATION, AWS_S3_PUBLIC_BASE_URL (map app.s3.* trong application.yml). Yêu cầu đăng nhập (bìa sách: LIBRARIAN/ADMIN).
+- Frontend: *.api.ts gọi /uploads/presign; bước PUT lên uploadUrl dùng fetch/axios ĐỘC LẬP (KHÔNG dùng instance baseURL /api). Hook useImageUpload; BookForm lưu coverImageUrl = fileKey (object key), không phải URL. Không hard-code secret/URL.
+- ĐỌC ảnh: lưu object key vào coverImageUrl; backend ký presigned GET khi trả response sách (FileStoragePort.presignDownloadUrl, book mapper resolve key->URL tạm; URL tuyệt đối thì passthrough). FE web (<img>) + mobile (<Image>) chỉ render coverImageUrl trả về — chạy cả khi bucket private (R-S4).
+
+## Kiến trúc & nguyên tắc
+- 4 tầng: Presentation → Application → Domain → Infrastructure (DIP: phụ thuộc interface, không phụ thuộc DB/email/file/IoT trực tiếp).
+- Áp dụng khi phù hợp: Repository, Service, Use Case, DTO, Mapper, Strategy (search/notification), State (trạng thái phiếu mượn), Factory, Specification (điều kiện mượn), Observer (event).
+- Tuân thủ SRP, OCP, DIP, Separation of Concerns.
